@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toxin Tracker - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .admin-container {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-nav {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            border: 2px solid #e0e6ed;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e0e6ed;
+            text-align: right;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            text-decoration: underline;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .nav-tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🛡️ Admin Login</h1>
+                <p>Toxin Tracker Management Panel</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            
+            <div id="loginError" class="alert alert-error" style="display: none; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-header">
+            <div>
+                <h1>🛡️ Toxin Tracker Admin</h1>
+                <p>Food Safety Database Management</p>
+            </div>
+            <div>
+                <span id="userWelcome">Welcome, Admin</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" id="totalFoods">-</span>
+                <div class="stat-label">Total Foods</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="totalToxins">-</span>
+                <div class="stat-label">Tracked Toxins</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="highRiskFoods">-</span>
+                <div class="stat-label">High Risk Items</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="recentUpdates">-</span>
+                <div class="stat-label">Recent Updates</div>
+            </div>
+        </div>
+
+        <div class="admin-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('foods')">🍎 Manage Foods</button>
+                <button class="nav-tab" onclick="showTab('toxins')">⚠️ Manage Toxins</button>
+                <button class="nav-tab" onclick="showTab('data')">📊 Toxin Data</button>
+                <button class="nav-tab" onclick="showTab('users')">👥 Users</button>
+                <button class="nav-tab" onclick="showTab('audit')">📋 Audit Log</button>
+            </div>
+
+            <!-- Foods Tab -->
+            <div class="tab-content active" id="foods">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Food Management</h3>
+                        <button class="btn btn-primary" onclick="showAddFoodModal()">+ Add New Food</button>
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search foods..." id="foodSearch" oninput="searchFoods()">
+                    </div>
+                    
+                    <div id="foodsTable">
+                        <div class="loading"><div class="spinner"></div> Loading foods...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toxins Tab -->
+            <div class="tab-content" id="toxins">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Toxin Management</h3>
+                        <button class="btn btn-primary" onclick="showAddToxinModal()">+ Add New Toxin</button>
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search toxins..." id="toxinSearch" oninput="searchToxins()">
+                    </div>
+                    
+                    <div id="toxinsTable">
+                        <div class="loading"><div class="spinner"></div> Loading toxins...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toxin Data Tab -->
+            <div class="tab-content" id="data">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Food-Toxin Data</h3>
+                        <button class="btn btn-primary" onclick="showAddDataModal()">+ Add Toxin Data</button>
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search food-toxin data..." id="dataSearch" oninput="searchData()">
+                    </div>
+                    
+                    <div id="dataTable">
+                        <div class="loading"><div class="spinner"></div> Loading data...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div class="tab-content" id="users">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">User Management</h3>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">+ Add New User</button>
+                    </div>
+                    
+                    <div id="usersTable">
+                        <div class="loading"><div class="spinner"></div> Loading users...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Log Tab -->
+            <div class="tab-content" id="audit">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Audit Log</h3>
+                        <div>
+                            <select id="auditFilter" onchange="loadAuditLog()">
+                                <option value="">All Actions</option>
+                                <option value="INSERT">Inserts</option>
+                                <option value="UPDATE">Updates</option>
+                                <option value="DELETE">Deletes</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="auditTable">
+                        <div class="loading"><div class="spinner"></div> Loading audit log...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Food Modal -->
+    <div id="addFoodModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Food</h3>
+                <span class="close" onclick="closeModal('addFoodModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addFoodForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Food Name *</label>
+                            <input type="text" name="food_name" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Common Name</label>
+                            <input type="text" name="common_name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Category</label>
+                            <select name="category">
+                                <option value="">Select Category</option>
+                                <option value="Fish">Fish</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Grains">Grains</option>
+                                <option value="Meat">Meat</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>Serving Size *</label>
+                            <input type="text" name="serving_size" placeholder="e.g., 3 oz (85g)" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Serving Weight (grams)</label>
+                            <input type="number" name="serving_weight_grams" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="3" style="width: 100%; padding: 10px; border: 2px solid #e0e6ed; border-radius: 5px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Aliases (comma-separated)</label>
+                        <input type="text" name="aliases" placeholder="e.g., salmon, atlantic salmon">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addFoodModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitFood()">Save Food</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Toxin Modal -->
+    <div id="addToxinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Toxin</h3>
+                <span class="close" onclick="closeModal('addToxinModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addToxinForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Toxin Name *</label>
+                            <input type="text" name="toxin_name" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Chemical Name</label>
+                            <input type="text" name="chemical_name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Unit of Measurement *</label>
+                            <select name="unit_of_measurement" required>
+                                <option value="">Select Unit</option>
+                                <option value="mg">mg (milligrams)</option>
+                                <option value="μg">μg (micrograms)</option>
+                                <option value="pg">pg (picograms)</option>
+                                <option value="ppm">ppm (parts per million)</option>
+                                <option value="ppb">ppb (parts per billion)</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>Daily Safe Limit *</label>
+                            <input type="number" name="daily_safe_limit" step="0.000001" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="3" style="width: 100%; padding: 10px; border: 2px solid #e0e6ed; border-radius: 5px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Health Effects</label>
+                        <textarea name="health_effects" rows="2" style="width: 100%; padding: 10px; border: 2px solid #e0e6ed; border-radius: 5px;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addToxinModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitToxin()">Save Toxin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Toxin Data Modal -->
+    <div id="addDataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Toxin Data</h3>
+                <span class="close" onclick="closeModal('addDataModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addDataForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Food *</label>
+                            <select name="food_id" id="dataFoodSelect" required>
+                                <option value="">Select Food</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>Toxin *</label>
+                            <select name="toxin_id" id="dataToxinSelect" required>
+                                <option value="">Select Toxin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Amount *</label>
+                            <input type="number" name="amount" step="0.000001" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Safety Level *</label>
+                            <select name="safety_level" required>
+                                <option value="">Select Level</option>
+                                <option value="low">Low (0-15% DV)</option>
+                                <option value="medium">Medium (16-50% DV)</option>
+                                <option value="high">High (51%+ DV)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Data Source</label>
+                            <input type="text" name="data_source" placeholder="e.g., FDA Database 2024">
+                        </div>
+                        <div class="form-col">
+                            <label>Confidence Level</label>
+                            <select name="confidence_level">
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Tested Date</label>
+                        <input type="date" name="last_tested_date">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addDataModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitData()">Save Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Username *</label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Email *</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name">
+                        </div>
+                        <div class="form-col">
+                            <label>Role *</label>
+                            <select name="role" required>
+                                <option value="viewer">Viewer</option>
+                                <option value="editor">Editor</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" name="password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API configuration
+        const API_BASE_URL = '/api/admin';
+        let currentUser = null;
+        let authToken = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+
+            // Modal close on outside click
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        }
+
+        function checkAuthStatus() {
+            const token = localStorage.getItem('adminToken');
+            const user = localStorage.getItem('adminUser');
+            
+            if (token && user) {
+                authToken = token;
+                currentUser = JSON.parse(user);
+                showAdminPanel();
+            }
+        }
+
+        async function login() {
+            const form = document.getElementById('loginForm');
+            const formData = new FormData(form);
+            const loginData = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Invalid credentials');
+                }
+
+                const result = await response.json();
+                
+                // Store auth data
+                localStorage.setItem('adminToken', result.token);
+                localStorage.setItem('adminUser', JSON.stringify(result.user));
+                
+                authToken = result.token;
+                currentUser = result.user;
+                
+                showAdminPanel();
+                
+            } catch (error) {
+                showLoginError(error.message);
+            }
+        }
+
+        function showLoginError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('adminContainer').style.display = 'block';
+            
+            // Update welcome message
+            document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.full_name || currentUser.username}`;
+            
+            // Load initial data
+            loadDashboardStats();
+            loadFoods();
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            authToken = null;
+            currentUser = null;
+            
+            document.getElementById('adminContainer').style.display = 'none';
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+        }
+
+        // API helper function
+        async function apiRequest(endpoint, options = {}) {
+            const config = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                ...options
+            };
+
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+            
+            if (response.status === 401) {
+                logout();
+                throw new Error('Session expired');
+            }
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return response.json();
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            // Load tab data
+            switch(tabName) {
+                case 'foods':
+                    loadFoods();
+                    break;
+                case 'toxins':
+                    loadToxins();
+                    break;
+                case 'data':
+                    loadToxinData();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'audit':
+                    loadAuditLog();
+                    break;
+            }
+        }
+
+        // Dashboard statistics
+        async function loadDashboardStats() {
+            try {
+                const stats = await apiRequest('/stats');
+                
+                document.getElementById('totalFoods').textContent = stats.totalFoods || '0';
+                document.getElementById('totalToxins').textContent = stats.totalToxins || '0';
+                document.getElementById('highRiskFoods').textContent = stats.highRiskFoods || '0';
+                document.getElementById('recentUpdates').textContent = stats.recentUpdates || '0';
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Foods management
+        async function loadFoods() {
+            try {
+                const foods = await apiRequest('/foods');
+                displayFoodsTable(foods);
+            } catch (error) {
+                document.getElementById('foodsTable').innerHTML = `<div class="alert alert-error">Error loading foods: ${error.message}</div>`;
+            }
+        }
+
+        function displayFoodsTable(foods) {
+            const html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Food Name</th>
+                            <th>Common Name</th>
+                            <th>Category</th>
+                            <th>Serving Size</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${foods.map(food => `
+                            <tr>
+                                <td>${food.food_name}</td>
+                                <td>${food.common_name || '-'}</td>
+                                <td>${food.category || '-'}</td>
+                                <td>${food.serving_size}</td>
+                                <td>${food.is_active ? '✅ Active' : '❌ Inactive'}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="editFood(${food.food_id})">Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteFood(${food.food_id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('foodsTable').innerHTML = html;
+        }
+
+        function searchFoods() {
+            const query = document.getElementById('foodSearch').value.toLowerCase();
+            // Implement search functionality
+            console.log('Searching foods for:', query);
+        }
+
+        // Toxins management
+        async function loadToxins() {
+            try {
+                const toxins = await apiRequest('/toxins');
+                displayToxinsTable(toxins);
+            } catch (error) {
+                document.getElementById('toxinsTable').innerHTML = `<div class="alert alert-error">Error loading toxins: ${error.message}</div>`;
+            }
+        }
+
+        function displayToxinsTable(toxins) {
+            const html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Toxin Name</th>
+                            <th>Chemical Name</th>
+                            <th>Unit</th>
+                            <th>Daily Safe Limit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${toxins.map(toxin => `
+                            <tr>
+                                <td>${toxin.toxin_name}</td>
+                                <td>${toxin.chemical_name || '-'}</td>
+                                <td>${toxin.unit_of_measurement}</td>
+                                <td>${toxin.daily_safe_limit}</td>
+                                <td>${toxin.is_active ? '✅ Active' : '❌ Inactive'}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="editToxin(${toxin.toxin_id})">Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteToxin(${toxin.toxin_id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('toxinsTable').innerHTML = html;
+        }
+
+        // Toxin Data management
+        async function loadToxinData() {
+            try {
+                const data = await apiRequest('/food-toxins');
+                displayDataTable(data);
+            } catch (error) {
+                document.getElementById('dataTable').innerHTML = `<div class="alert alert-error">Error loading data: ${error.message}</div>`;
+            }
+        }
+
+        function displayDataTable(data) {
+            const html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Food</th>
+                            <th>Toxin</th>
+                            <th>Amount</th>
+                            <th>% Daily Value</th>
+                            <th>Safety Level</th>
+                            <th>Data Source</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.map(item => `
+                            <tr>
+                                <td>${item.food_name}</td>
+                                <td>${item.toxin_name}</td>
+                                <td>${item.amount} ${item.unit_of_measurement}</td>
+                                <td>${item.percent_daily_value}%</td>
+                                <td><span class="badge badge-${item.safety_level}">${item.safety_level}</span></td>
+                                <td>${item.data_source || '-'}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="editData(${item.food_toxin_id})">Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteData(${item.food_toxin_id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('dataTable').innerHTML = html;
+        }
+
+        // Users management
+        async function loadUsers() {
+            try {
+                const users = await apiRequest('/users');
+                displayUsersTable(users);
+            } catch (error) {
+                document.getElementById('usersTable').innerHTML = `<div class="alert alert-error">Error loading users: ${error.message}</div>`;
+            }
+        }
+
+        function displayUsersTable(users) {
+            const html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${users.map(user => `
+                            <tr>
+                                <td>${user.username}</td>
+                                <td>${user.full_name || '-'}</td>
+                                <td>${user.email}</td>
+                                <td>${user.role}</td>
+                                <td>${user.is_active ? '✅ Active' : '❌ Inactive'}</td>
+                                <td>${user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="editUser(${user.user_id})">Edit</button>
+                                    ${user.user_id !== currentUser.user_id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${user.user_id})">Delete</button>` : ''}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('usersTable').innerHTML = html;
+        }
+
+        // Audit Log
+        async function loadAuditLog() {
+            try {
+                const filter = document.getElementById('auditFilter').value;
+                const logs = await apiRequest(`/audit-log${filter ? `?action=${filter}` : ''}`);
+                displayAuditTable(logs);
+            } catch (error) {
+                document.getElementById('auditTable').innerHTML = `<div class="alert alert-error">Error loading audit log: ${error.message}</div>`;
+            }
+        }
+
+        function displayAuditTable(logs) {
+            const html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Table</th>
+                            <th>Record ID</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${logs.map(log => `
+                            <tr>
+                                <td>${new Date(log.timestamp).toLocaleString()}</td>
+                                <td>${log.username || 'System'}</td>
+                                <td><span class="badge badge-${log.action.toLowerCase()}">${log.action}</span></td>
+                                <td>${log.table_name}</td>
+                                <td>${log.record_id}</td>
+                                <td>
+                                    <button class="btn btn-secondary btn-sm" onclick="showAuditDetails(${log.log_id})">View</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('auditTable').innerHTML = html;
+        }
+
+        // Modal management
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showAddFoodModal() {
+            showModal('addFoodModal');
+        }
+
+        function showAddToxinModal() {
+            showModal('addToxinModal');
+        }
+
+        async function showAddDataModal() {
+            // Load foods and toxins for dropdowns
+            try {
+                const [foods, toxins] = await Promise.all([
+                    apiRequest('/foods'),
+                    apiRequest('/toxins')
+                ]);
+
+                populateSelect('dataFoodSelect', foods, 'food_id', 'food_name');
+                populateSelect('dataToxinSelect', toxins, 'toxin_id', 'toxin_name');
+                
+                showModal('addDataModal');
+            } catch (error) {
+                alert('Error loading data for modal: ' + error.message);
+            }
+        }
+
+        function showAddUserModal() {
+            showModal('addUserModal');
+        }
+
+        function populateSelect(selectId, items, valueField, textField) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Select...</option>';
+            
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[valueField];
+                option.textContent = item[textField];
+                select.appendChild(option);
+            });
+        }
+
+        // Form submissions
+        async function submitFood() {
+            try {
+                const form = document.getElementById('addFoodForm');
+                const formData = new FormData(form);
+                
+                const foodData = {
+                    food_name: formData.get('food_name'),
+                    common_name: formData.get('common_name'),
+                    category: formData.get('category'),
+                    serving_size: formData.get('serving_size'),
+                    serving_weight_grams: formData.get('serving_weight_grams'),
+                    description: formData.get('description'),
+                    aliases: formData.get('aliases')
+                };
+
+                await apiRequest('/foods', {
+                    method: 'POST',
+                    body: JSON.stringify(foodData)
+                });
+
+                closeModal('addFoodModal');
+                form.reset();
+                loadFoods();
+                showAlert('Food added successfully!', 'success');
+                
+            } catch (error) {
+                showAlert('Error adding food: ' + error.message, 'error');
+            }
+        }
+
+        async function submitToxin() {
+            try {
+                const form = document.getElementById('addToxinForm');
+                const formData = new FormData(form);
+                
+                const toxinData = {
+                    toxin_name: formData.get('toxin_name'),
+                    chemical_name: formData.get('chemical_name'),
+                    unit_of_measurement: formData.get('unit_of_measurement'),
+                    daily_safe_limit: formData.get('daily_safe_limit'),
+                    description: formData.get('description'),
+                    health_effects: formData.get('health_effects')
+                };
+
+                await apiRequest('/toxins', {
+                    method: 'POST',
+                    body: JSON.stringify(toxinData)
+                });
+
+                closeModal('addToxinModal');
+                form.reset();
+                loadToxins();
+                showAlert('Toxin added successfully!', 'success');
+                
+            } catch (error) {
+                showAlert('Error adding toxin: ' + error.message, 'error');
+            }
+        }
+
+        async function submitData() {
+            try {
+                const form = document.getElementById('addDataForm');
+                const formData = new FormData(form);
+                
+                const data = {
+                    food_id: formData.get('food_id'),
+                    toxin_id: formData.get('toxin_id'),
+                    amount: formData.get('amount'),
+                    safety_level: formData.get('safety_level'),
+                    data_source: formData.get('data_source'),
+                    confidence_level: formData.get('confidence_level'),
+                    last_tested_date: formData.get('last_tested_date')
+                };
+
+                await apiRequest('/food-toxins', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                closeModal('addDataModal');
+                form.reset();
+                loadToxinData();
+                showAlert('Toxin data added successfully!', 'success');
+                
+            } catch (error) {
+                showAlert('Error adding toxin data: ' + error.message, 'error');
+            }
+        }
+
+        async function submitUser() {
+            try {
+                const form = document.getElementById('addUserForm');
+                const formData = new FormData(form);
+                
+                const userData = {
+                    username: formData.get('username'),
+                    email: formData.get('email'),
+                    full_name: formData.get('full_name'),
+                    role: formData.get('role'),
+                    password: formData.get('password')
+                };
+
+                await apiRequest('/users', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+
+                closeModal('addUserModal');
+                form.reset();
+                loadUsers();
+                showAlert('User added successfully!', 'success');
+                
+            } catch (error) {
+                showAlert('Error adding user: ' + error.message, 'error');
+            }
+        }
+
+        // Edit functions (placeholders - implement full edit modals)
+        function editFood(foodId) {
+            alert(`Edit food ${foodId} - Feature coming soon!`);
+        }
+
+        function editToxin(toxinId) {
+            alert(`Edit toxin ${toxinId} - Feature coming soon!`);
+        }
+
+        function editData(dataId) {
+            alert(`Edit data ${dataId} - Feature coming soon!`);
+        }
+
+        function editUser(userId) {
+            alert(`Edit user ${userId} - Feature coming soon!`);
+        }
+
+        // Delete functions
+        async function deleteFood(foodId) {
+            if (!confirm('Are you sure you want to delete this food? This will also delete all associated toxin data.')) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/foods/${foodId}`, { method: 'DELETE' });
+                loadFoods();
+                showAlert('Food deleted successfully!', 'success');
+            } catch (error) {
+                showAlert('Error deleting food: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteToxin(toxinId) {
+            if (!confirm('Are you sure you want to delete this toxin? This will also delete all associated data.')) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/toxins/${toxinId}`, { method: 'DELETE' });
+                loadToxins();
+                showAlert('Toxin deleted successfully!', 'success');
+            } catch (error) {
+                showAlert('Error deleting toxin: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteData(dataId) {
+            if (!confirm('Are you sure you want to delete this toxin data?')) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/food-toxins/${dataId}`, { method: 'DELETE' });
+                loadToxinData();
+                showAlert('Toxin data deleted successfully!', 'success');
+            } catch (error) {
+                showAlert('Error deleting toxin data: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/users/${userId}`, { method: 'DELETE' });
+                loadUsers();
+                showAlert('User deleted successfully!', 'success');
+            } catch (error) {
+                showAlert('Error deleting user: ' + error.message, 'error');
+            }
+        }
+
+        // Search functions
+        function searchFoods() {
+            const query = document.getElementById('foodSearch').value;
+            // Implement client-side filtering or server-side search
+            console.log('Searching foods:', query);
+        }
+
+        function searchToxins() {
+            const query = document.getElementById('toxinSearch').value;
+            console.log('Searching toxins:', query);
+        }
+
+        function searchData() {
+            const query = document.getElementById('dataSearch').value;
+            console.log('Searching data:', query);
+        }
+
+        // Utility functions
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // Insert at the top of the admin container
+            const adminContainer = document.getElementById('adminContainer');
+            adminContainer.insertBefore(alertDiv, adminContainer.firstChild);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        function showAuditDetails(logId) {
+            alert(`Audit details for log ${logId} - Feature coming soon!`);
+        }
+
+        // Auto-calculate percent daily value when adding toxin data
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('addDataForm');
+            if (form) {
+                const amountInput = form.querySelector('input[name="amount"]');
+                const toxinSelect = form.querySelector('select[name="toxin_id"]');
+                const safetySelect = form.querySelector('select[name="safety_level"]');
+                
+                function calculatePercentDV() {
+                    // This would calculate based on the selected toxin's daily safe limit
+                    // Implementation depends on having toxin data available
+                }
+                
+                if (amountInput && toxinSelect) {
+                    amountInput.addEventListener('input', calculatePercentDV);
+                    toxinSelect.addEventListener('change', calculatePercentDV);
+                }
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Escape key closes modals
+            if (e.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal[style*="block"]');
+                openModals.forEach(modal => modal.style.display = 'none');
+            }
+            
+            // Ctrl+N opens add food modal (when on foods tab)
+            if (e.ctrlKey && e.key === 'n' && document.querySelector('.nav-tab.active').textContent.includes('Foods')) {
+                e.preventDefault();
+                showAddFoodModal();
+            }
+        });
+
+        // Auto-refresh data every 5 minutes
+        setInterval(() => {
+            if (document.getElementById('adminContainer').style.display !== 'none') {
+                loadDashboardStats();
+            }
+        }, 300000);
+
+    </script>
+</body>
+</html>

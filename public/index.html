@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toxin Tracker - Food Safety Information</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .autocomplete-container {
+            position: relative;
+            flex: 1;
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .suggestion-btn {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .toxin-label {
+            background: white;
+            border: 3px solid #333;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .label-header {
+            background: #333;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .food-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .serving-info {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .label-content {
+            padding: 20px;
+        }
+
+        .toxin-facts-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 8px solid #333;
+        }
+
+        .daily-values-note {
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .toxin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .toxin-item:last-child {
+            border-bottom: none;
+        }
+
+        .toxin-name {
+            font-weight: bold;
+        }
+
+        .toxin-amount {
+            text-align: right;
+        }
+
+        .toxin-value {
+            font-weight: bold;
+        }
+
+        .daily-percent {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .high-toxin {
+            background-color: #fee;
+            border-left: 4px solid #dc3545;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .medium-toxin {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .low-toxin {
+            background-color: #f0f8f0;
+            border-left: 4px solid #28a745;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .safety-legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .admin-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .admin-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .autocomplete-container {
+                flex: none;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .toxin-label {
+                margin: 0 10px;
+            }
+
+            .admin-link {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="admin.html" class="admin-link">🔐 Admin Panel</a>
+
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Toxin Tracker</h1>
+            <p>Get instant toxin information for your food choices</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <div class="autocomplete-container">
+                    <input type="text" class="search-input" placeholder="Enter food name (e.g., salmon, spinach, rice)" id="foodInput">
+                    <div class="autocomplete-suggestions" id="autocompleteSuggestions"></div>
+                </div>
+                <button class="search-btn" onclick="searchFood()">Search</button>
+            </div>
+            
+            <div class="suggestions">
+                <span style="margin-right: 10px; color: #666; font-weight: bold;">Popular:</span>
+                <button class="suggestion-btn" onclick="searchSuggestion('salmon')">Salmon</button>
+                <button class="suggestion-btn" onclick="searchSuggestion('spinach')">Spinach</button>
+                <button class="suggestion-btn" onclick="searchSuggestion('rice')">Rice</button>
+                <button class="suggestion-btn" onclick="searchSuggestion('tuna')">Tuna</button>
+                <button class="suggestion-btn" onclick="searchSuggestion('apples')">Apples</button>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        // API configuration
+        const API_BASE_URL = '/api'; // Adjust this to match your backend URL
+
+        let searchTimeout;
+        let currentRequest;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            loadPopularFoods();
+        });
+
+        function setupEventListeners() {
+            const input = document.getElementById('foodInput');
+            const suggestions = document.getElementById('autocompleteSuggestions');
+
+            // Search on Enter key
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchFood();
+                    suggestions.style.display = 'none';
+                }
+            });
+
+            // Autocomplete on typing
+            input.addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                const query = e.target.value.trim();
+                
+                if (query.length >= 2) {
+                    searchTimeout = setTimeout(() => {
+                        showAutocomplete(query);
+                    }, 300);
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+
+            // Hide autocomplete when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.autocomplete-container')) {
+                    suggestions.style.display = 'none';
+                }
+            });
+        }
+
+        async function showAutocomplete(query) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/search-foods?q=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error('Search failed');
+                
+                const foods = await response.json();
+                displayAutocomplete(foods);
+            } catch (error) {
+                console.error('Autocomplete error:', error);
+            }
+        }
+
+        function displayAutocomplete(foods) {
+            const suggestions = document.getElementById('autocompleteSuggestions');
+            
+            if (foods.length === 0) {
+                suggestions.style.display = 'none';
+                return;
+            }
+
+            suggestions.innerHTML = foods.map(food => `
+                <div class="autocomplete-item" onclick="selectAutocomplete('${food.common_name || food.food_name}')">
+                    <strong>${food.food_name}</strong>
+                    <div style="font-size: 0.85rem; color: #666;">${food.category} - ${food.serving_size}</div>
+                </div>
+            `).join('');
+
+            suggestions.style.display = 'block';
+        }
+
+        function selectAutocomplete(foodName) {
+            document.getElementById('foodInput').value = foodName;
+            document.getElementById('autocompleteSuggestions').style.display = 'none';
+            searchFood();
+        }
+
+        async function searchFood() {
+            const input = document.getElementById('foodInput').value.trim();
+            if (!input) {
+                alert('Please enter a food name');
+                return;
+            }
+            
+            displayResults(input);
+        }
+
+        function searchSuggestion(food) {
+            document.getElementById('foodInput').value = food;
+            displayResults(food);
+        }
+
+        async function displayResults(foodName) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+            
+            // Show loading
+            resultsSection.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Searching toxin database...
+                </div>
+            `;
+            
+            // Cancel any previous request
+            if (currentRequest) {
+                currentRequest.abort();
+            }
+
+            try {
+                // Create new AbortController for this request
+                const controller = new AbortController();
+                currentRequest = controller;
+
+                const response = await fetch(`${API_BASE_URL}/food-toxins/${encodeURIComponent(foodName)}`, {
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('FOOD_NOT_FOUND');
+                    }
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                resultsSection.innerHTML = generateToxinLabel(data);
+                
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return; // Request was cancelled, don't show error
+                }
+
+                let errorMessage;
+                if (error.message === 'FOOD_NOT_FOUND') {
+                    errorMessage = `
+                        <div class="error-message">
+                            <strong>Food not found!</strong><br>
+                            "${foodName}" is not in our database yet. Try searching for similar foods or check the spelling.
+                        </div>
+                    `;
+                } else {
+                    errorMessage = `
+                        <div class="error-message">
+                            <strong>Search Error</strong><br>
+                            Unable to retrieve toxin data. Please try again later.
+                            <br><small>Error: ${error.message}</small>
+                        </div>
+                    `;
+                }
+                resultsSection.innerHTML = errorMessage;
+            }
+            
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateToxinLabel(data) {
+            if (!data || !data.toxins || data.toxins.length === 0) {
+                return `
+                    <div class="error-message">
+                        <strong>No toxin data available</strong><br>
+                        This food doesn't have toxin information in our database yet.
+                    </div>
+                `;
+            }
+
+            const toxinRows = data.toxins.map(toxin => `
+                <div class="toxin-item ${toxin.level}-toxin">
+                    <div class="toxin-name">${toxin.toxin_name}</div>
+                    <div class="toxin-amount">
+                        <div class="toxin-value">${toxin.amount}</div>
+                        <div class="daily-percent">${toxin.percent}% DV</div>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="toxin-label">
+                    <div class="label-header">
+                        <div class="food-name">${data.food_name}</div>
+                        <div class="serving-info">Per ${data.serving_size}</div>
+                    </div>
+                    <div class="label-content">
+                        <div class="toxin-facts-title">Toxin Facts</div>
+                        <div class="daily-values-note">
+                            *Percent Daily Values (DV) are based on safe daily limits
+                        </div>
+                        ${toxinRows}
+                    </div>
+                </div>
+                <div class="safety-legend">
+                    <strong>Safety Levels:</strong>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #28a745;"></div>
+                        <span>Low (0-15% DV) - Generally safe for regular consumption</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffc107;"></div>
+                        <span>Medium (16-50% DV) - Moderate consumption recommended</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #dc3545;"></div>
+                        <span>High (51%+ DV) - Limited consumption advised</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadPopularFoods() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/popular-foods`);
+                if (response.ok) {
+                    const foods = await response.json();
+                    updatePopularSuggestions(foods);
+                }
+            } catch (error) {
+                console.log('Could not load popular foods, using defaults');
+            }
+        }
+
+        function updatePopularSuggestions(foods) {
+            const container = document.querySelector('.suggestions');
+            const existingButtons = container.querySelectorAll('.suggestion-btn');
+            
+            // Remove existing buttons except the first span
+            existingButtons.forEach(btn => btn.remove());
+            
+            // Add new buttons
+            foods.slice(0, 5).forEach(food => {
+                const btn = document.createElement('button');
+                btn.className = 'suggestion-btn';
+                btn.textContent = food.food_name || food.common_name;
+                btn.onclick = () => searchSuggestion(food.common_name || food.food_name);
+                container.appendChild(btn);
+            });
+        }
+
+        // Handle network errors gracefully
+        window.addEventListener('online', function() {
+            console.log('Connection restored');
+        });
+
+        window.addEventListener('offline', function() {
+            const resultsSection = document.getElementById('resultsSection');
+            if (resultsSection.style.display !== 'none') {
+                resultsSection.innerHTML = `
+                    <div class="error-message">
+                        <strong>Connection Lost</strong><br>
+                        Please check your internet connection and try again.
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
